@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Analyst from "./Analyst";
 
 const pct = (x) => (x == null ? "—" : `${Math.round(x * 100)}%`);
 const usd = (x) => (x == null ? "—" : x < 0.01 ? `$${x.toFixed(4)}` : `$${x.toFixed(3)}`);
@@ -174,6 +175,8 @@ export default function Page() {
           <div className="delta">dev {pct(data.baseline.score)} → {pct(bestDev)}</div></div>
       </div>
 
+      <h2>Ask the results</h2>
+      <Analyst />
       <h2>1. The climb</h2>
       <ClimbChart data={data} />
 

@@ -1,0 +1,8 @@
+.env
+vendor/
+runs/
+node_modules/
+.next/
+__pycache__/
+.venv/
+.env.local

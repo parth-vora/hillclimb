@@ -6,9 +6,9 @@ const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 
 export const metadata = {
-  title: "An AI that improves another AI — Experiment report",
+  title: "AI Coach for AI",
   description:
-    "Results of a self-improving agent experiment on τ-bench: held-out accuracy, cost frontier, ablations and every change the optimizer tried.",
+    "A cheap AI support agent kept failing customers. A smarter AI studied every mistake, rewrote its instructions, and tested each change. Only improvements survived.",
   icons: {
     icon: [
       { url: "/icon-light-32x32.png", media: "(prefers-color-scheme: light)" },
@@ -20,22 +20,13 @@ export const metadata = {
 };
 
 export const viewport = {
-  colorScheme: "light dark",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f7f9" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b0d12" },
-  ],
+  colorScheme: "light",
+  themeColor: "#ffffff",
 };
-
-// Apply the saved theme before paint so there's no light/dark flash
-const themeScript = `try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable}`} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
+    <html lang="en" className={`${geist.variable} ${geistMono.variable}`}>
       <body>
         {children}
         {process.env.NODE_ENV === "production" && <Analytics />}

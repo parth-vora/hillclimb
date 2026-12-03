@@ -1,7 +1,7 @@
 "use client";
 
 import { useChat } from "@ai-sdk/react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUp } from "lucide-react";
 
 const SUGGESTIONS = [
@@ -11,10 +11,12 @@ const SUGGESTIONS = [
   "What did this cost?",
 ];
 
-export default function Analyst() {
+export default function Analyst({ prompt }) {
   const [input, setInput] = useState("");
   const { messages, sendMessage, status } = useChat();
   const busy = status === "submitted" || status === "streaming";
+  const lastPromptId = useRef(null);
+  const endRef = useRef(null);
 
   const ask = (text) => {
     if (!text.trim() || busy) return;
@@ -22,33 +24,38 @@ export default function Analyst() {
     setInput("");
   };
 
+  useEffect(() => {
+    if (!prompt || prompt.id === lastPromptId.current) return;
+    lastPromptId.current = prompt.id;
+    ask(prompt.text);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prompt]);
+
+  useEffect(() => { endRef.current?.scrollIntoView({ block: "end" }); }, [messages, status]);
+
   return (
     <div className="analyst">
       <div className="thread" aria-live="polite">
         {messages.length === 0 && (
-          <div>
-            <p className="empty-state">Not sure where to start? Try one of these:</p>
-            <div className="cats">
+          <div className="empty">
+            <p>Ask anything about this run. The analyst has read every iteration, diff and failed call.</p>
+            <div className="chips">
               {SUGGESTIONS.map((s) => (
-                <button key={s} type="button" className="cat chip" onClick={() => ask(s)}>{s}</button>
+                <button key={s} type="button" className="chip" onClick={() => ask(s)}>{s}</button>
               ))}
             </div>
           </div>
         )}
         {messages.map((m) => (
           <div key={m.id} className={`msg ${m.role}`}>
-            <span className="msg-role">{m.role === "user" ? "You" : "Analyst"}</span>
             {m.parts.map((p, i) => (p.type === "text" ? <span key={i}>{p.text}</span> : null))}
           </div>
         ))}
-        {status === "submitted" && (
-          <div className="thinking" aria-label="Analyst is thinking"><i /><i /><i /> reading the run</div>
-        )}
+        {status === "submitted" && <div className="thinking"><i /><i /><i /></div>}
+        <div ref={endRef} />
       </div>
       <form className="composer" onSubmit={(e) => { e.preventDefault(); ask(input); }}>
-        <label htmlFor="ask-input" className="sr-only" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>
-          Ask about this run
-        </label>
+        <label htmlFor="ask-input" className="sr-only">Ask about this run</label>
         <input
           id="ask-input"
           value={input}
@@ -57,9 +64,8 @@ export default function Analyst() {
           disabled={busy}
           autoComplete="off"
         />
-        <button type="submit" className="send" disabled={busy || !input.trim()}>
+        <button type="submit" className="send" disabled={busy || !input.trim()} aria-label="Send">
           <ArrowUp aria-hidden="true" />
-          <span>Ask</span>
         </button>
       </form>
     </div>

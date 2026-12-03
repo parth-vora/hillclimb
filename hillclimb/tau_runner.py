@@ -101,7 +101,6 @@ def create_tuned_agent(tools, domain_policy, **kwargs):
     budget = int(CONFIG.get("thinking_budget") or 0)
     if budget > 0:
         llm_args["thinking"] = {"type": "enabled", "budget_tokens": budget}
-        llm_args["temperature"] = 1  # Anthropic requires temperature 1 with thinking on
     kwargs["llm_args"] = llm_args
 
     return create_llm_agent(tools, domain_policy, **kwargs)

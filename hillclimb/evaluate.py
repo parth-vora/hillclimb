@@ -61,6 +61,8 @@ def run_eval(*, tau2_dir: Path, config_path: Path, task_ids: list[str], run_name
     cmd = [sys.executable, str(HERE / "tau_runner.py"), "run",
            "--domain", domain, "--agent", "tuned_agent",
            "--agent-llm", config["model"], "--user-llm", user_llm,
+           "--agent-llm-args",{},
+           "--user-llm-args",{},
            "--num-trials", str(trials), "--max-concurrency", str(concurrency),
            "--save-to", run_name, "--task-ids", *task_ids]
     print(f"    · {len(task_ids)} tasks × {trials} trial(s) → {run_name}")

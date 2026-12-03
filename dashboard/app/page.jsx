@@ -443,6 +443,9 @@ export default function Page() {
                     );
                   })}
                 </ul>
+                {Object.values(firstCats).reduce((a, b) => a + b, 0) > data.baseline.total - data.baseline.passed && (
+                  <p className="muted small">Some calls had more than one cause, so these add up to more than the {data.baseline.total - data.baseline.passed} failed calls.</p>
+                )}
               </div>
             )}
           </div>
@@ -487,7 +490,7 @@ export default function Page() {
         )}
 
         <Step id="results" n={num("results")} title="Did it work?" onAsk={onAsk} ask="What did this cost?"
-          lede={`On the hidden exam, coaching took the cheap model from ${pct(f?.baseline?.score)} to ${pct(f?.best?.score)}${f?.reference ? `, close to the bigger model's ${pct(f.reference.score)}` : ""}${costX ? ` at a fraction of its ${costX}× higher cost` : ""}.`}>
+          lede={`On the hidden exam, coaching took the cheap model from ${pct(f?.baseline?.score)} to ${pct(f?.best?.score)}${f?.reference ? `, close to the bigger model's ${pct(f.reference.score)}` : ""}${costX ? `, at about 1/${Math.round(costX)}th of the cost` : ""}.`}>
           <ResultsToggle f={f} m={m} />
           <div className="sub-block">
             <div className="mini-label">Accuracy vs. cost, every attempt</div>

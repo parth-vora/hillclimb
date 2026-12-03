@@ -1,146 +1,71 @@
 {
   "meta": {
-    "demo": true,
+    "demo": false,
     "domain": "airline",
     "cheap_model": "anthropic/claude-haiku-5-5",
     "strong_model": "anthropic/claude-sonnet-5-5",
     "user_llm": "anthropic/claude-sonnet-5-5",
     "optimizer_model": "claude-opus-5-5",
-    "dev_size": 20,
-    "holdout_size": 20,
-    "k": 3,
-    "updated_at": "2026-12-03T17:00:00+00:00",
-    "gateway": true,
-    "cloud": true
+    "dev_size": 3,
+    "holdout_size": 2,
+    "k": 1,
+    "gateway": false,
+    "cloud": false,
+    "started_at": "2026-12-03T18:23:28+00:00",
+    "updated_at": "2026-12-03T18:30:14+00:00"
   },
   "baseline": {
-    "score": 0.5,
-    "passed": 10,
-    "total": 20,
-    "cost_per_task": 0.011,
-    "config_text": "",
+    "score": 1.0,
+    "passed": 3,
+    "total": 3,
+    "cost_per_task": 0.0,
+    "config_text": "model: anthropic/claude-haiku-5-5\nescalation_model: off\nthinking_budget: 0\n\n[notes]\n- Follow the policy exactly. If a request isn't allowed, say so clearly and offer what is allowed.\n",
     "sample_failures": []
   },
   "iterations": [
     {
       "iter": 1,
       "change_type": "notes",
-      "hypothesis": "SAMPLE: Agent modifies bookings without checking fare rules; add an eligibility check before any change.",
-      "diff": "@@\n [notes]\n+- Before changing any booking, look it up and confirm the fare rules allow it.\n",
+      "hypothesis": "With no DEV failures, the main risk on holdout is the usual cheap-model airline mistakes: acting without confirmation, skipping policy checks, and unnecessary transfers or compensation. Short notes on these pitfalls should reduce them at no extra cost.",
+      "diff": "--- before\n+++ after\n@@ -4,3 +4,10 @@\n \n [notes]\n - Follow the policy exactly. If a request isn't allowed, say so clearly and offer what is allowed.\n+- Get the user ID first and look things up with tools (get_user_details, get_reservation_details). Never guess IDs, prices, dates or flight numbers.\n+- Before any action that changes data (book, cancel, update flights/baggage/passengers, send certificate), list the exact details and ask for an explicit \"yes\". Make only the change the user asked for, once.\n+- Before acting, check every policy condition using the actual reservation data: membership tier, cabin, booking date, flight status (flown/departed), insurance, and the cancellation reason. If any condition fails, refuse politely, even if the user pushes back or claims otherwise.\n+- Do arithmetic (price differences, refunds, baggage fees, totals) with the calculate tool. Use only payment methods that are already in the user's profile, and follow the policy's limits on them.\n+- Offer compensation or certificates only when the policy explicitly allows it and the user's situation qualifies. Never offer one proactively beyond policy.\n+- Do not transfer to a human just because a request is denied. Transfer only if the user explicitly asks for one or the task truly can't be done with the tools under the policy.\n+- Handle one request at a time. When the user has several, finish each one fully (verify, confirm, act) before moving on.\n",
       "categories": {
-        "policy violation": 5,
-        "wrong tool args": 3,
-        "gave up early": 2
+        "none_observed_preventive_hardening": 0
       },
-      "best_before": 0.5,
-      "dev_score": 0.6,
-      "cost_per_task": 0.012,
-      "accepted": true,
-      "passed": 12,
-      "total": 20,
-      "optimizer_cost": 0.2,
-      "sample_failures": []
-    },
-    {
-      "iter": 2,
-      "change_type": "tool_descriptions",
-      "hypothesis": "SAMPLE: Wrong payment IDs passed to book_reservation; spell out where IDs come from in the tool description.",
-      "diff": "@@\n+[tool description: book_reservation]\n+Book a reservation. payment_id must come from get_user_details, never from the user's wording.\n",
-      "categories": {
-        "wrong tool args": 3,
-        "policy violation": 2,
-        "gave up early": 2
-      },
-      "best_before": 0.6,
-      "dev_score": 0.7,
-      "cost_per_task": 0.012,
-      "accepted": true,
-      "passed": 14,
-      "total": 20,
-      "optimizer_cost": 0.22,
-      "sample_failures": []
-    },
-    {
-      "iter": 3,
-      "change_type": "thinking",
-      "hypothesis": "SAMPLE: Agent miscalculates refunds; turn on thinking.",
-      "diff": "@@\n-thinking_budget: 0\n+thinking_budget: 2048\n",
-      "categories": {
-        "policy violation": 2,
-        "gave up early": 2,
-        "math error": 2
-      },
-      "best_before": 0.7,
-      "dev_score": 0.7,
-      "cost_per_task": 0.019,
+      "best_before": 1.0,
+      "dev_score": 0.6666666666666666,
+      "cost_per_task": 0.0,
       "accepted": false,
-      "passed": 14,
-      "total": 20,
-      "optimizer_cost": 0.18,
-      "sample_failures": []
-    },
-    {
-      "iter": 4,
-      "change_type": "escalation",
-      "hypothesis": "SAMPLE: Remaining failures are irreversible actions taken too early; route write actions to the stronger model.",
-      "diff": "@@\n-escalation_model: off\n+escalation_model: anthropic/claude-sonnet-5-5\n",
-      "categories": {
-        "policy violation": 2,
-        "gave up early": 2,
-        "math error": 2
-      },
-      "best_before": 0.7,
-      "dev_score": 0.8,
-      "cost_per_task": 0.016,
-      "accepted": true,
-      "passed": 16,
-      "total": 20,
-      "optimizer_cost": 0.21,
-      "sample_failures": []
+      "passed": 2,
+      "total": 3,
+      "optimizer_cost": 0.1627035,
+      "sample_failures": [
+        {
+          "task_id": "31",
+          "transcript": "assistant: Hi! How can I help you today?\nuser: Hi there, yeah, I need to change an upcoming flight. My cat's really sick and I need to get back home sooner. The flight's out of JFK on May 17, and I'd like to switch it to a nonstop if possible.\nassistant: I'm sorry to hear your cat is sick. I can help look into changing your flight.\n\nTo get started, please provide your user ID. If you don't have your reservation ID handy, I can help locate it once I have your user ID.\nuser: Sure, my user ID is daiki_lee_6144. I don't have the reservation ID on me, so any help finding it would be great.\nassistant -> TOOL get_user_details({\"user_id\": \"daiki_lee_6144\"})\ntool: {\"user_id\": \"daiki_lee_6144\", \"name\": {\"first_name\": \"Daiki\", \"last_name\": \"Lee\"}, \"address\": {\"address1\": \"410 River Road\", \"address2\": \"Suite 380\", \"city\": \"Fort Worth\", \"country\": \"USA\", \"state\": \"TX\", \"zip\": \"76173\"}, \"email\": \"daiki.lee6987@example.com\", \"dob\": \"1976-10-08\", \"payment_methods\": {\"credit_card_6198952\": {\"source\": \"credit_card\", \"id\": \"credit_card_6198952\", \"brand\": \"visa\", \"last_four\": \"9734\"}, \"gift_card_3112961\": {\"source\": \"gift_card\", \"id\": \"gift_card_3112961\", \"amount\": \u2026\nassistant -> TOOL get_reservation_details({\"reservation_id\": \"DF89BM\"})\nassistant -> TOOL get_reservation_details({\"reservation_id\": \"COVE6R\"})\nassistant -> TOOL get_reservation_details({\"reservation_id\": \"IIHXDG\"})\ntool: {\"reservation_id\": \"DF89BM\", \"user_id\": \"daiki_lee_6144\", \"origin\": \"JFK\", \"destination\": \"DTW\", \"flight_type\": \"round_trip\", \"cabin\": \"basic_economy\", \"flights\": [{\"flight_number\": \"HAT079\", \"origin\": \"JFK\", \"destination\": \"ORD\", \"date\": \"2024-05-17\", \"price\": 63}, {\"flight_number\": \"HAT020\", \"origin\": \"ORD\", \"destination\": \"DTW\", \"date\": \"2024-05-17\", \"price\": 78}, {\"flight_number\": \"HAT263\", \"origin\": \"DTW\", \"destination\": \"JFK\", \"date\": \"2024-05-24\", \"price\": 53}], \"passengers\": [{\"first_nam\u2026\ntool: {\"reservation_id\": \"COVE6R\", \"user_id\": \"daiki_lee_6144\", \"origin\": \"MCO\", \"destination\": \"BOS\", \"flight_type\": \"one_way\", \"cabin\": \"business\", \"flights\": [{\"flight_number\": \"HAT017\", \"origin\": \"MCO\", \"destination\": \"BOS\", \"date\": \"2024-05-27\", \"price\": 1394}], \"passengers\": [{\"first_name\": \"Daiki\", \"last_name\": \"Lee\", \"dob\": \"1976-10-08\"}], \"payment_history\": [{\"payment_id\": \"gift_card_5128346\", \"amount\": 1424}], \"created_at\": \"2024-05-09T21:28:12\", \"total_baggages\": 2, \"nonfree_baggages\": 0, \"\u2026\ntool: {\"reservation_id\": \"IIHXDG\", \"user_id\": \"daiki_lee_6144\", \"origin\": \"PHL\", \"destination\": \"SFO\", \"flight_type\": \"one_way\", \"cabin\": \"economy\", \"flights\": [{\"flight_number\": \"HAT199\", \"origin\": \"PHL\", \"destination\": \"SFO\", \"date\": \"2024-05-18\", \"price\": 143}], \"passengers\": [{\"first_name\": \"Raj\", \"last_name\": \"Muller\", \"dob\": \"1967-10-16\"}, {\"first_name\": \"Ivan\", \"last_name\": \"Garcia\", \"dob\": \"1964-11-26\"}, {\"first_name\": \"Fatima\", \"last_name\": \"Moore\", \"dob\": \"1993-03-01\"}], \"payment_history\": [\u2026\nassistant: I found the reservation that matches your description: **DF89BM**, a round trip fro"
+        }
+      ]
     }
   ],
   "final": {
-    "best_iter": 4,
-    "dev_score": 0.8,
-    "config_text": "SAMPLE CONFIG",
+    "best_iter": 0,
+    "config_text": "model: anthropic/claude-haiku-5-5\nescalation_model: off\nthinking_budget: 0\n\n[notes]\n- Follow the policy exactly. If a request isn't allowed, say so clearly and offer what is allowed.\n",
+    "dev_score": 1.0,
     "baseline": {
-      "score": 0.47,
-      "pass_k": 0.33,
-      "k": 3,
-      "cost_per_task": 0.011
+      "score": 1.0,
+      "passed": 2,
+      "total": 2,
+      "cost_per_task": 0.0,
+      "pass_k": 1.0,
+      "k": 1
     },
     "best": {
-      "score": 0.75,
-      "pass_k": 0.62,
-      "k": 3,
-      "cost_per_task": 0.016
-    },
-    "reference": {
-      "score": 0.77,
-      "pass_k": 0.64,
-      "k": 3,
-      "cost_per_task": 0.052,
-      "model": "anthropic/claude-sonnet-5-5"
+      "score": 1.0,
+      "passed": 2,
+      "total": 2,
+      "cost_per_task": 0.0,
+      "pass_k": 1.0,
+      "k": 1
     }
   },
-  "ablation": [
-    {
-      "component": "notes",
-      "without_score": 0.7,
-      "contribution": 0.1,
-      "cost_per_task": 0.016
-    },
-    {
-      "component": "tool_descriptions",
-      "without_score": 0.65,
-      "contribution": 0.15,
-      "cost_per_task": 0.016
-    },
-    {
-      "component": "escalation_model",
-      "without_score": 0.7,
-      "contribution": 0.1,
-      "cost_per_task": 0.012
-    }
-  ]
+  "ablation": []
 }

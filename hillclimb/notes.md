@@ -1,0 +1,1 @@
+# Haiku correctly refused a basic-economy change, then the customer suggested upgrading the cabin first, and Haiku did both in one step. It knew the rule but got argued out of it."

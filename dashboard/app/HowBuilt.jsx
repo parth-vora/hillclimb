@@ -4,12 +4,12 @@ import { useState } from "react";
 
 const TOOLS = [
   { id: "opus", group: "AI models", name: "Claude Opus", what: "Anthropic's most capable model.", did: "Played the coach: read failed calls and proposed one fix per round." },
-  { id: "sdk", group: "AI models", name: "Claude Agent SDK", what: "Framework for building agents that use tools.", did: "Gave the coach tools to read transcripts, edit the config and re-run tests." },
+  { id: "sdk", group: "AI models", name: "Claude Agent SDK", what: "Framework for building agents that use tools.", did: "Gave the coach two tools: one to read the failed calls and current setup, one to submit a single change. Everything else was locked down." },
   { id: "haiku", group: "AI models", name: "Claude Haiku", what: "Fast, low-cost Claude model.", did: "The support agent being coached." },
   { id: "sonnet", group: "AI models", name: "Claude Sonnet", what: "Balanced mid-size Claude model.", did: "Played the customer on every simulated support call." },
   { id: "taubench", group: "Evaluation", name: "τ-bench", what: "Sierra's public benchmark of realistic support scenarios.", did: "Graded each call by code: does the phone work at the end?" },
   { id: "sandbox", group: "Evaluation", name: "Vercel Sandbox", what: "Isolated cloud machines for running code.", did: "Ran the evaluation rounds in the cloud." },
-  { id: "gateway", group: "Infrastructure", name: "Vercel AI Gateway", what: "One endpoint for every model provider.", did: "Routed every model call, tracked cost and enforced a budget cap." },
+  { id: "gateway", group: "Infrastructure", name: "Vercel AI Gateway", what: "One endpoint for every model provider.", did: "Routed every model call and tracked what each one cost." },
   { id: "aisdk", group: "Infrastructure", name: "Vercel AI SDK", what: "TypeScript toolkit for building AI apps.", did: "Powers the “Ask the results” chat." },
   { id: "next", group: "Infrastructure", name: "Next.js on Vercel", what: "React framework with global hosting.", did: "Builds and serves this results site." },
   { id: "v0", group: "Infrastructure", name: "v0", what: "Vercel's AI app builder.", did: "Designed this results page." },

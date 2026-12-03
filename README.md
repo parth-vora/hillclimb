@@ -64,6 +64,7 @@ To view the results site:
 
 ```bash
 cd dashboard
+cp .env.example .env.local    # add your AI Gateway key for the chat
 npm install
 npm run dev
 ```

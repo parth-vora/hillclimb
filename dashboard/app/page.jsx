@@ -5,6 +5,17 @@ import { ArrowDown, ArrowLeft, ArrowRight, ChevronRight, MessageCircle } from "l
 import AskDrawer from "./AskDrawer";
 import HowBuilt from "./HowBuilt";
 
+const REPO_URL = "https://github.com/parth-vora/hillclimb";
+
+// lucide no longer ships brand logos, so the GitHub mark is inlined
+function GitHubMark() {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
+    </svg>
+  );
+}
+
 const pct = (x) => (x == null ? "—" : `${Math.round(x * 100)}%`);
 const usd = (x) => (x == null ? "—" : x < 0.01 ? `$${x.toFixed(4)}` : `$${x.toFixed(3)}`);
 // "vercel_ai_gateway/anthropic/claude-haiku-5.5" -> "Haiku 5.5"
@@ -285,7 +296,6 @@ const STEPS = [
   ["climb", "The climb"],
   ["mattered", "What mattered"],
   ["results", "Did it work?"],
-  ["yours", "Try it yourself"],
   ["built", "How it's built"],
 ];
 
@@ -334,14 +344,6 @@ function Step({ id, n, title, lede, ask, onAsk, children }) {
   );
 }
 
-const HOW_TO = [
-  ["Collect real examples", "Gather 20–50 real tasks your AI should handle, each with a clear pass or fail check. Hold some back for a final exam."],
-  ["Measure where you are", "Run your current setup on the practice examples and save every conversation it gets wrong."],
-  ["Let a stronger AI coach it", "Give those failures to a stronger model. Ask it why they failed and for one change to fix it."],
-  ["Keep only what works", "Make the change and re-run the practice set. Keep it if the score goes up, undo it if not. Repeat."],
-  ["Check on the hidden exam", "Test on the examples you held back, and compare score and cost against just using a bigger model."],
-];
-
 const GLOSSARY = [
   ["Agent", "An AI that takes actions, not just chats."],
   ["Hidden exam", "Test calls kept secret from the coach, so it can't cheat by memorizing."],
@@ -369,10 +371,6 @@ export default function Page() {
     || data.iterations.find((i) => i.sample_failures?.length)?.sample_failures[0];
   const steps = STEPS.filter(([id]) => id !== "mattered" || data.ablation?.length > 0);
   const num = (id) => steps.findIndex(([s]) => s === id) + 1;
-  // Of the changes that were undone, the one that added the most cost per call
-  const bestIt = data.iterations.find((i) => i.iter === f?.best_iter);
-  const extraCost = bestIt ? Math.max(0, ...data.iterations.filter((i) => !i.accepted)
-    .map((i) => Math.round((i.cost_per_task / bestIt.cost_per_task - 1) * 100))) : 0;
   const firstCats = data.iterations[0]?.categories;
   const liftPts = f?.baseline?.score != null && f?.best?.score != null
     ? Math.round((f.best.score - f.baseline.score) * 100) : null;
@@ -412,6 +410,7 @@ export default function Page() {
           <div className="hero-actions">
             <a href="#problem" className="btn primary">Walk through it <ArrowDown aria-hidden="true" /></a>
             <button type="button" className="btn" onClick={() => onAsk()}><MessageCircle aria-hidden="true" /> Ask the analyst</button>
+            <a href={REPO_URL} className="btn" target="_blank" rel="noopener noreferrer"><GitHubMark /> View the code</a>
           </div>
         </section>
 
@@ -499,38 +498,9 @@ export default function Page() {
           </div>
         </Step>
 
-        <Step id="yours" n={num("yours")} title="Try it on your own AI" onAsk={onAsk} ask="How could I use this on my own chatbot?"
-          lede="You don't need this exact setup. The same loop works for any chatbot or AI agent. Here's what this run taught us, and how to do it yourself.">
-          <div className="learn-grid">
-            <div className="learn">
-              <h3>Your AI may be giving up too early</h3>
-              <p>Ours handed customers to a human because it didn&apos;t realize it could walk them through fixes on
-                their own phone. One step-by-step checklist took practice calls from {pct(data.baseline.score)} to {pct(bestDev)}.</p>
-            </div>
-            <div className="learn">
-              <h3>More instructions isn&apos;t always better</h3>
-              <p>The coach tried {data.iterations.length - kept} more changes. None improved the score
-                {extraCost > 0 ? ` and one made every call ${extraCost}% more expensive` : ""}, so they were undone.</p>
-            </div>
-            <div className="learn">
-              <h3>A cheap model can be enough</h3>
-              <p>After coaching, {short(m.cheap_model)} got {pct(f?.best?.score)} on the hidden exam.
-                {" "}{short(m.strong_model)} got {pct(f?.reference?.score)}{costX ? ` but cost ${Math.round(costX)}× as much` : ""}.</p>
-            </div>
-            <div className="learn">
-              <h3>Always test on fresh examples</h3>
-              <p>Practice score hit {pct(bestDev)}. On calls it had never seen, {pct(f?.best?.score)}.
-                Holding examples back is how you know the gains are real.</p>
-            </div>
-          </div>
-          <div className="mini-label" style={{ marginTop: 40 }}>Do it yourself in five steps</div>
-          <ol className="how-steps">
-            {HOW_TO.map(([title, text]) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}
-          </ol>
-          <p className="muted small">
-            The code for this experiment is on <a href="https://github.com/parth-vora/hillclimb">GitHub</a>.
-          </p>
-        </Step>
+        <p className="repo-cta">
+          <a href={REPO_URL} target="_blank" rel="noopener noreferrer"><GitHubMark /> Visit the repo</a>
+        </p>
 
         <Step id="built" n={num("built")} title="How it's built" onAsk={onAsk} ask="How do the models talk to each other?"
           lede="Three Claude models, one benchmark and a handful of Vercel tools. Every model call runs through one gateway.">
@@ -552,6 +522,7 @@ export default function Page() {
 
         <footer>
           <span>Updated {m.updated_at?.replace("T", " ").replace("+00:00", " UTC")}</span>
+          <a href={REPO_URL} className="footer-link" target="_blank" rel="noopener noreferrer"><GitHubMark /> parth-vora/hillclimb</a>
           <span>Claude Agent SDK · {m.gateway ? "Vercel AI Gateway · " : ""}{m.cloud ? "Vercel Sandbox · " : ""}Hosted on Vercel</span>
         </footer>
       </main>

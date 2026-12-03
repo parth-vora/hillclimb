@@ -21,6 +21,23 @@ from pathlib import Path
 import tau2.agent.llm_agent as llm_agent_module
 from tau2.agent.llm_agent import create_llm_agent
 from tau2.registry import registry
+import litellm
+
+# Prices from the Vercel AI Gateway models page, per single token
+litellm.register_model({
+    "vercel_ai_gateway/anthropic/claude-haiku-5.5": {
+        "input_cost_per_token": 0.1 / 1_000_000,
+        "output_cost_per_token": 0.5 / 1_000_000,
+        "litellm_provider": "vercel_ai_gateway",
+        "mode": "chat",
+    },
+    "vercel_ai_gateway/anthropic/claude-sonnet-5.5": {
+        "input_cost_per_token": 2 / 1_000_000,
+        "output_cost_per_token": 10 / 1_000_000,
+        "litellm_provider": "vercel_ai_gateway",
+        "mode": "chat",
+    },
+})
 
 CONFIG = json.loads(Path(os.environ["HILLCLIMB_CONFIG"]).read_text())
 DUMP_TOOLS = os.environ.get("HILLCLIMB_DUMP_TOOLS")  # optional: write the tool list here

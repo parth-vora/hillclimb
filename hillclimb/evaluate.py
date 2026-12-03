@@ -117,7 +117,9 @@ def summarize(path: Path) -> EvalResult:
         tid = str(s.get("task_id"))
         r = float((s.get("reward_info") or {}).get("reward") or 0.0)
         per_task[tid].append(r)
-        agent_cost += float(s.get("agent_cost") or 0.0)
+        for m in s.get("messages", []):
+            if m.get("role") == "assistant" and m.get("cost") is not None:
+                agent_cost += m["cost"]
         if r < 1.0:
             failures.append({
                 "task_id": tid,

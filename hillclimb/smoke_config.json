@@ -1,0 +1,7 @@
+{
+  "model": "anthropic/claude-haiku-5-5",
+  "escalation_model": "anthropic/claude-sonnet-5-5",
+  "thinking_budget": 0,
+  "notes": "- Follow the policy exactly. If a request isn't allowed, say so clearly and offer what is allowed.",
+  "tool_descriptions": {}
+}

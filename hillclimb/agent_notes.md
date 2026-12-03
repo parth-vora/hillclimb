@@ -1,0 +1,1 @@
+- Follow the policy exactly. If a request isn't allowed, say so clearly and offer what is allowed.

@@ -1,0 +1,146 @@
+{
+  "meta": {
+    "demo": true,
+    "domain": "airline",
+    "cheap_model": "anthropic/claude-haiku-5-5",
+    "strong_model": "anthropic/claude-sonnet-5-5",
+    "user_llm": "anthropic/claude-sonnet-5-5",
+    "optimizer_model": "claude-opus-5-5",
+    "dev_size": 20,
+    "holdout_size": 20,
+    "k": 3,
+    "updated_at": "2026-12-03T17:00:00+00:00",
+    "gateway": true,
+    "cloud": true
+  },
+  "baseline": {
+    "score": 0.5,
+    "passed": 10,
+    "total": 20,
+    "cost_per_task": 0.011,
+    "config_text": "",
+    "sample_failures": []
+  },
+  "iterations": [
+    {
+      "iter": 1,
+      "change_type": "notes",
+      "hypothesis": "SAMPLE: Agent modifies bookings without checking fare rules; add an eligibility check before any change.",
+      "diff": "@@\n [notes]\n+- Before changing any booking, look it up and confirm the fare rules allow it.\n",
+      "categories": {
+        "policy violation": 5,
+        "wrong tool args": 3,
+        "gave up early": 2
+      },
+      "best_before": 0.5,
+      "dev_score": 0.6,
+      "cost_per_task": 0.012,
+      "accepted": true,
+      "passed": 12,
+      "total": 20,
+      "optimizer_cost": 0.2,
+      "sample_failures": []
+    },
+    {
+      "iter": 2,
+      "change_type": "tool_descriptions",
+      "hypothesis": "SAMPLE: Wrong payment IDs passed to book_reservation; spell out where IDs come from in the tool description.",
+      "diff": "@@\n+[tool description: book_reservation]\n+Book a reservation. payment_id must come from get_user_details, never from the user's wording.\n",
+      "categories": {
+        "wrong tool args": 3,
+        "policy violation": 2,
+        "gave up early": 2
+      },
+      "best_before": 0.6,
+      "dev_score": 0.7,
+      "cost_per_task": 0.012,
+      "accepted": true,
+      "passed": 14,
+      "total": 20,
+      "optimizer_cost": 0.22,
+      "sample_failures": []
+    },
+    {
+      "iter": 3,
+      "change_type": "thinking",
+      "hypothesis": "SAMPLE: Agent miscalculates refunds; turn on thinking.",
+      "diff": "@@\n-thinking_budget: 0\n+thinking_budget: 2048\n",
+      "categories": {
+        "policy violation": 2,
+        "gave up early": 2,
+        "math error": 2
+      },
+      "best_before": 0.7,
+      "dev_score": 0.7,
+      "cost_per_task": 0.019,
+      "accepted": false,
+      "passed": 14,
+      "total": 20,
+      "optimizer_cost": 0.18,
+      "sample_failures": []
+    },
+    {
+      "iter": 4,
+      "change_type": "escalation",
+      "hypothesis": "SAMPLE: Remaining failures are irreversible actions taken too early; route write actions to the stronger model.",
+      "diff": "@@\n-escalation_model: off\n+escalation_model: anthropic/claude-sonnet-5-5\n",
+      "categories": {
+        "policy violation": 2,
+        "gave up early": 2,
+        "math error": 2
+      },
+      "best_before": 0.7,
+      "dev_score": 0.8,
+      "cost_per_task": 0.016,
+      "accepted": true,
+      "passed": 16,
+      "total": 20,
+      "optimizer_cost": 0.21,
+      "sample_failures": []
+    }
+  ],
+  "final": {
+    "best_iter": 4,
+    "dev_score": 0.8,
+    "config_text": "SAMPLE CONFIG",
+    "baseline": {
+      "score": 0.47,
+      "pass_k": 0.33,
+      "k": 3,
+      "cost_per_task": 0.011
+    },
+    "best": {
+      "score": 0.75,
+      "pass_k": 0.62,
+      "k": 3,
+      "cost_per_task": 0.016
+    },
+    "reference": {
+      "score": 0.77,
+      "pass_k": 0.64,
+      "k": 3,
+      "cost_per_task": 0.052,
+      "model": "anthropic/claude-sonnet-5-5"
+    }
+  },
+  "ablation": [
+    {
+      "component": "notes",
+      "without_score": 0.7,
+      "contribution": 0.1,
+      "cost_per_task": 0.016
+    },
+    {
+      "component": "tool_descriptions",
+      "without_score": 0.65,
+      "contribution": 0.15,
+      "cost_per_task": 0.016
+    },
+    {
+      "component": "escalation_model",
+      "without_score": 0.7,
+      "contribution": 0.1,
+      "cost_per_task": 0.012
+    }
+  ]
+}
